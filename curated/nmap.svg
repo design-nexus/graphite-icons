@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path class="face" d="M2 32Q32 -8 62 32Q32 72 2 32Z"/>
+<path class="hole" d="M7 32Q32 3 57 32Q32 61 7 32Z"/>
+<circle class="light" cx="32" cy="32" r="15"/>
+<circle class="hole" cx="32" cy="32" r="9"/>
+<circle class="light" cx="29" cy="28" r="2"/>
+<path class="line" d="M32 7V14M32 50V57M1 32H10M54 32H63"/>
+<path class="cyan" d="M17 32A15 15 0 0 1 27 18"/>
+<path class="pink" d="M46 37Q45 41 41 44"/>
+</svg>

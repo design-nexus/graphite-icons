@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path class="face" d="M4 32L32 4L60 32L32 60Z"/>
+<path class="ink" d="M19 17L44 42M32 30V46"/>
+<circle class="hole" cx="32" cy="30" r="4"/>
+<circle class="hole" cx="44" cy="42" r="4"/>
+<circle class="hole" cx="32" cy="46" r="4"/>
+<path class="cyan" d="M20 18L28 26"/>
+<path class="pink" d="M32 43V48"/>
+</svg>

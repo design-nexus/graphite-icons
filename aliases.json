@@ -1,0 +1,19 @@
+{
+  "apps": ["dock-apps"],
+  "security": ["dock-security"],
+  "files": ["folio", "system-file-manager"],
+  "settings": ["io.github.design_nexus.nyx.Settings","system-settings","preferences-system"],
+  "browser": ["omarchy-browser","web-browser"],
+  "chrome": ["google-chrome","chromium"],
+  "terminal": ["foot","utilities-terminal","omarchy-terminal"],
+  "tern": ["so.stencil.tern"],
+  "agent": ["omarchy-agent"],
+  "games": ["omarchy-game-vibes"],
+  "music": ["cliamp"],
+  "writer": ["omawrite","text-editor","accessories-text-editor"],
+  "calculator": ["omacalc","accessories-calculator"],
+  "vs-code": ["vscode","code","com.visualstudio.code"],
+  "wireshark": ["org.wireshark.Wireshark","wireshark-qt","wireshark-cli"],
+  "burp-suite": ["burpsuite"],
+  "metasploit": ["msfconsole"]
+}

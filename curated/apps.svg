@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect class="face" x="8" y="8" width="12" height="12" rx="2"/>
+<rect class="face" x="26" y="8" width="12" height="12" rx="2"/>
+<rect class="face" x="44" y="8" width="12" height="12" rx="2"/>
+<rect class="face" x="8" y="26" width="12" height="12" rx="2"/>
+<rect class="face" x="26" y="26" width="12" height="12" rx="2"/>
+<rect class="face" x="44" y="26" width="12" height="12" rx="2"/>
+<rect class="face" x="8" y="44" width="12" height="12" rx="2"/>
+<rect class="face" x="26" y="44" width="12" height="12" rx="2"/>
+<rect class="face" x="44" y="44" width="12" height="12" rx="2"/>
+<path class="cyan" d="M27 27H37"/>
+<path class="pink" d="M46 55H53"/>
+</svg>

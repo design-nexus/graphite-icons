@@ -1,0 +1,177 @@
+#!/usr/bin/python3 -B
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import argparse
+import fcntl
+import json
+import os
+import re
+import subprocess
+import time
+
+from build import build, CURRENT, HOME, CONFIG, DATA, STATE, SETS
+
+SETTINGS = CONFIG/'graphite-icons/settings.json'
+MANIFEST = DATA/'nyx-icon-sets/graphite-icons.json'
+APPEARANCE = CONFIG/'nyx-settings/appearance.toml'
+QT = CONFIG/'qtengine/config.json'
+CACHE = STATE/'graphite-icons'
+BIN = HOME/'.local/bin'
+DOCK = CONFIG/'omarchy/plugins/nyx.dock/icons/render-icons.sh'
+
+
+def write(file,value):
+    file.parent.mkdir(parents=True,exist_ok=True)
+    tmp=file.with_name(file.name+'.graphite-tmp')
+    tmp.write_text(value if isinstance(value,str) else json.dumps(value,indent=2)+'\n')
+    tmp.replace(file)
+
+
+def read(file):
+    return json.loads(file.read_text()) if file.exists() else {}
+
+
+def register():
+    write(MANIFEST,dict(id='Graphite',command='graphite-icons',config='graphite-icons',manages_dock=True,
+        about='Dark graphite and etched line icons with paired theme accents.',
+        looks=[dict(id=k,label=k.title(),dir=v) for k,v in SETS.items()],
+        dock_icons=dict(downloads='scalable/places/folder-download.svg',
+                        trash_empty='scalable/places/user-trash.svg',trash_full='scalable/places/user-trash-full.svg',
+                        dock_apps='scalable/apps/dock-apps.svg',dock_security='scalable/apps/dock-security.svg')))
+    hook=CONFIG/'omarchy/hooks/theme-set.d/70-graphite-icons'
+    write(hook,'#!/bin/sh\nexec "$HOME/.local/bin/graphite-icons" refresh --quiet\n')
+    hook.chmod(0o755)
+    unit=CONFIG/'systemd/user'
+    write(unit/'graphite-icons.path','''[Unit]
+Description=Watch NyxOS app launchers and security catalog
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=/usr/local/share/applications
+PathChanged=%h/.local/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+PathChanged=%h/.local/share/flatpak/exports/share/applications
+PathChanged=/var/lib/nyx/security-tools.json
+[Install]
+WantedBy=default.target
+''')
+    write(unit/'graphite-icons.service','''[Unit]
+Description=Refresh Graphite icons
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=%h/.local/bin/graphite-icons apps --quiet
+''')
+    subprocess.run(['systemctl','--user','daemon-reload'],check=True)
+    subprocess.run(['systemctl','--user','enable','--now','graphite-icons.path'],check=True)
+
+
+def desktop(theme):
+    qt=read(QT)
+    qt.setdefault('theme',{})['iconTheme']=theme
+    write(QT,qt)
+    raw=APPEARANCE.read_text() if APPEARANCE.exists() else ''
+    line='icon_theme = '+json.dumps(theme)
+    write(APPEARANCE,re.sub(r'(?m)^icon_theme\s*=.*$',line,raw) if re.search(r'(?m)^icon_theme\s*=',raw) else line+'\n'+raw)
+    subprocess.run(['gsettings','set','org.gnome.desktop.interface','icon-theme',theme],check=True)
+
+
+def sync_directory(dest, wanted, backup):
+    # Only remove links pointing to one of our two looks.
+    dest.mkdir(parents=True,exist_ok=True)
+    for p in dest.glob('*.svg'):
+        if p.is_symlink() and any(p.readlink().parent==DATA/'icons'/d/'scalable/apps' for d in SETS.values()):
+            if p.name not in wanted:
+                p.unlink()
+    for name,p in wanted.items():
+        link=dest/name
+        if link.is_symlink() and link.readlink()==p:
+            continue
+        if link.exists() or link.is_symlink():
+            if not (link.is_symlink() and any(link.readlink().parent==DATA/'icons'/d/'scalable/apps' for d in SETS.values())):
+                backup.mkdir(exist_ok=True)
+                if (backup/name).exists() or (backup/name).is_symlink():
+                    continue
+                link.rename(backup/name)
+        tmp=dest/(name+'.graphite-link')
+        tmp.unlink(missing_ok=True)
+        tmp.symlink_to(p)
+        tmp.replace(link)
+    for original in backup.glob('*.svg'):
+        link=dest/original.name
+        if original.name not in wanted and not link.exists() and not link.is_symlink():
+            original.rename(link)
+
+
+def sync(theme):
+    # Quickshell's launcher indexes hicolor ahead of all named themes.
+    # The dock also reads current/icons. Publish both before notifying it.
+    CURRENT.mkdir(parents=True,exist_ok=True)
+    source=DATA/'icons'/theme/'scalable/apps' if theme else None
+    wanted={p.name:p for p in source.glob('*.svg')} if source else {}
+    with (CURRENT/'.icons.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        sync_directory(CURRENT/'icons',wanted,CACHE/'displaced')
+        sync_directory(DATA/'icons/hicolor/scalable/apps',wanted,STATE/'graphite-icons/originals')
+    if theme and DOCK.is_file():
+        subprocess.run(['bash',str(DOCK)],check=True)
+    rev=time.time_ns()
+    (CURRENT/'icons.revision').write_text(f'{rev}\t{rev}\n')
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('cmd',choices=['install','look','build','apps','refresh','status'])
+    ap.add_argument('name',nargs='?',choices=[*SETS,'off'])
+    ap.add_argument('--look',choices=SETS)
+    ap.add_argument('--quiet',action='store_true')
+    ap.add_argument('--palette',type=Path)
+    ap.add_argument('--out',type=Path)
+    args=ap.parse_args()
+    CACHE.mkdir(parents=True,exist_ok=True)
+    lock=(CACHE/'lock').open('a')
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    settings=read(SETTINGS)
+    active=settings.get('look')
+    if args.cmd=='status':
+        print(json.dumps(dict(settings,**read(CACHE/'report.json')),indent=2))
+        return
+    if args.cmd=='look' and not args.name:
+        print(active or 'off')
+        return
+    if args.cmd=='build':
+        if not args.out:
+            ap.error('build requires --out')
+        print(build(args.out,args.palette))
+        return
+    if args.cmd in ('apps','refresh') and not active:
+        return
+    if args.name=='off':
+        if active:
+            settings.update(look='',last_look=active)
+            write(SETTINGS,settings)
+            sync(None)
+            desktop(settings.get('previous_theme','Adwaita'))
+        return
+    look=args.name or args.look or active or 'graphite'
+    if args.cmd=='install':
+        register()
+    report=build(DATA/'icons',args.palette)
+    write(CACHE/'report.json',report)
+    if not active:
+        prev=subprocess.check_output(['gsettings','get','org.gnome.desktop.interface','icon-theme'],text=True).strip().strip("'")
+        settings['previous_theme']=prev if prev not in SETS.values() else 'Adwaita'
+        for other in ('specter-icons','cyber-glitch-icons','umbra-icons','vellum-icons'):
+            if read(CONFIG/other/'settings.json').get('look') and (BIN/other).is_file():
+                subprocess.run([BIN/other,'look','off'],check=True)
+    settings.update(look=look,last_look=look)
+    write(SETTINGS,settings)
+    if args.cmd!='apps':
+        desktop(SETS[look])
+    sync(SETS[look])
+    if not args.quiet:
+        print(SETS[look],report)
+
+
+if __name__=='__main__':
+    main()

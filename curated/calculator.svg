@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect class="face" x="10" y="4" width="44" height="56" rx="6"/>
+<rect class="hole" x="16" y="11" width="32" height="12" rx="2"/>
+<rect class="hole" x="17" y="29" width="7" height="5" rx="1"/>
+<rect class="hole" x="28" y="29" width="7" height="5" rx="1"/>
+<rect class="hole" x="39" y="29" width="7" height="5" rx="1"/>
+<rect class="hole" x="17" y="38" width="7" height="5" rx="1"/>
+<rect class="hole" x="28" y="38" width="7" height="5" rx="1"/>
+<rect class="hole" x="39" y="38" width="7" height="5" rx="1"/>
+<rect class="hole" x="17" y="47" width="7" height="5" rx="1"/>
+<rect class="hole" x="28" y="47" width="7" height="5" rx="1"/>
+<rect class="hole" x="39" y="47" width="7" height="5" rx="1"/>
+<path class="cyan" d="M31 18H43"/>
+<path class="pink" d="M40 49H45"/>
+</svg>

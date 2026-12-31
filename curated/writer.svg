@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path class="face" d="M10 5H42L54 17V59H10Z"/>
+<path class="shade" d="M42 5V17H54Z"/>
+<path class="line" d="M18 26H46M18 34H46M18 42H37"/>
+<path class="cyan" d="M18 26H30"/>
+<path class="pink" d="M31 42H37"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect class="face" x="4" y="9" width="56" height="46" rx="6"/>
+<rect class="hole" x="8" y="13" width="48" height="38" rx="3"/>
+<path class="line" d="M8 21H56"/>
+<path class="ink" d="M15 28L23 35L15 42"/>
+<path class="cyan" d="M15 28L23 35"/>
+<path class="pink" d="M29 42H38"/>
+</svg>
